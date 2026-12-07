@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-pod
+  namespace: catalog-dev
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/sanaa-ouachhal/launchpad/catalog-service:0.1.0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: digest-pod
+  namespace: catalog-dev
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/sanaa-ouachhal/launchpad/catalog-service@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: latest-pod
+  namespace: catalog-dev
+spec:
+  containers:
+    - name: app
+      image: nginx:latest
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: untagged-pod
+  namespace: catalog-dev
+spec:
+  containers:
+    - name: app
+      image: nginx
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-deploy
+  namespace: catalog-prod
+spec:
+  selector:
+    matchLabels:
+      app: bad
+  template:
+    metadata:
+      labels:
+        app: bad
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/example/app:latest
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: platform-pod
+  namespace: kube-system
+spec:
+  containers:
+    - name: app
+      image: nginx:latest

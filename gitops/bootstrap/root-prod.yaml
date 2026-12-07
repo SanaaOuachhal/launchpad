@@ -1,0 +1,23 @@
+# Do not apply this to the local kind cluster. It belongs on a second cluster
+# (the GKE skeleton is the intended home). The first sync is manual. After that,
+# child Applications sync themselves, including catalog image promotions.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: launchpad-prod
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: launchpad
+    launchpad.sanaa.dev/environment: prod
+spec:
+  project: default
+  source:
+    repoURL: https://origin.cursor.com/git/sanaa-ouachhal/launchpad.git
+    targetRevision: main
+    path: gitops/envs/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

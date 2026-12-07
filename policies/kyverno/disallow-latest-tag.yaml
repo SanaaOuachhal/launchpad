@@ -1,0 +1,52 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: disallow-latest-tag
+  annotations:
+    policies.kyverno.io/title: Disallow latest tag
+    policies.kyverno.io/category: Best Practices
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/subject: Pod
+    policies.kyverno.io/description: >-
+      Catalog workloads must pin an image tag or a digest. The latest tag is
+      mutable, so a sync can roll out a different binary than the one CI tested.
+spec:
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+      - apiGroups: [apps]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [deployments]
+      - apiGroups: [argoproj.io]
+        apiVersions: [v1alpha1]
+        operations: [CREATE, UPDATE]
+        resources: [rollouts]
+  matchConditions:
+    - name: catalog-namespaces
+      expression: >-
+        has(object.metadata.namespace) && object.metadata.namespace.startsWith('catalog-')
+  validationActions:
+    - Deny
+  variables:
+    - name: podSpec
+      expression: >-
+        has(object.spec.template) ? object.spec.template.spec : object.spec
+    - name: allContainers
+      expression: >-
+        variables.podSpec.containers + variables.podSpec.?initContainers.orValue([])
+  validations:
+    - expression: >-
+        variables.allContainers.all(container,
+          container.image.contains('@') ||
+          container.image.substring(container.image.lastIndexOf('/') + 1).contains(':'))
+      message: An image tag or digest is required.
+    - expression: >-
+        variables.allContainers.all(container, !container.image.endsWith(':latest'))
+      message: The latest tag is not allowed.

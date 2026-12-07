@@ -1,0 +1,118 @@
+# Chart defaults. GitOps overrides live in values-dev.yaml and values-prod.yaml.
+# CI updates the image repository and tag in those environment files.
+
+fullnameOverride: catalog-service
+
+replicaCount: 1
+
+image:
+  repository: ghcr.io/sanaa-ouachhal/launchpad/catalog-service
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+serviceAccount:
+  create: true
+  annotations: {}
+  automount: false
+
+catalog:
+  currency: MAD
+  logLevel: INFO
+
+podAnnotations: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1001
+  runAsGroup: 1001
+  fsGroup: 1001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  className: nginx
+  host: ""
+  path: /
+  annotations: {}
+  tls:
+    enabled: false
+    secretName: catalog-service-tls
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+strategy:
+  maxUnavailable: 1
+  maxSurge: 0
+
+probes:
+  startup:
+    periodSeconds: 5
+    failureThreshold: 30
+  liveness:
+    periodSeconds: 10
+    failureThreshold: 3
+  readiness:
+    periodSeconds: 5
+    failureThreshold: 3
+
+rollout:
+  enabled: false
+  revisionHistoryLimit: 2
+  # When true, prod traffic shifts through a canary Service and the NGINX Ingress.
+  trafficRouting: false
+  steps:
+    - setWeight: 25
+    - pause:
+        duration: 30s
+    - setWeight: 50
+    - pause:
+        duration: 30s
+    - setWeight: 100
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 70
+
+pdb:
+  enabled: false
+  minAvailable: 1
+
+networkPolicy:
+  enabled: true
+
+externalSecrets:
+  enabled: false
+  refreshInterval: 1h
+  secretStoreRef:
+    name: gcp-secret-manager
+    kind: ClusterSecretStore
+  data:
+    - secretKey: CATALOG_API_TOKEN
+      remoteKey: launchpad-catalog-api-token
+
+metrics:
+  serviceMonitor:
+    enabled: false
+    interval: 30s

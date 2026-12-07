@@ -1,0 +1,32 @@
+# Optional. Not included in the dev or prod kustomizations.
+# Copy this Application into gitops/envs/<env>/ and add it to kustomization.yaml
+# when you want Prometheus, Alertmanager, and Grafana. It is heavy for a laptop.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kube-prometheus-stack
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  labels:
+    app.kubernetes.io/part-of: launchpad
+spec:
+  project: platform
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: kube-prometheus-stack
+    targetRevision: 94.5.0
+    helm:
+      values: |
+        grafana:
+          adminPassword: changeme
+        prometheus:
+          prometheusSpec:
+            retention: 2d
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

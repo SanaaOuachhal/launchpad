@@ -1,0 +1,9 @@
+# Lab issuer. A public certificate belongs on a real DNS name; see
+# examples/letsencrypt-issuer.yaml. This issuer lets the platform show
+# cert-manager is ready without talking to an ACME directory.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: selfsigned
+spec:
+  selfSigned: {}

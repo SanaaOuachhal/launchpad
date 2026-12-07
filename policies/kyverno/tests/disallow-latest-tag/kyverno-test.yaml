@@ -1,0 +1,35 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: disallow-latest-tag
+policies:
+  - ../../disallow-latest-tag.yaml
+resources:
+  - resources.yaml
+results:
+  - isValidatingPolicy: true
+    policy: disallow-latest-tag
+    kind: Pod
+    resources:
+      - good-pod
+      - digest-pod
+    result: pass
+  - isValidatingPolicy: true
+    policy: disallow-latest-tag
+    kind: Pod
+    resources:
+      - latest-pod
+      - untagged-pod
+    result: fail
+  - isValidatingPolicy: true
+    policy: disallow-latest-tag
+    kind: Deployment
+    resources:
+      - bad-deploy
+    result: fail
+  - isValidatingPolicy: true
+    policy: disallow-latest-tag
+    kind: Pod
+    resources:
+      - platform-pod
+    result: skip

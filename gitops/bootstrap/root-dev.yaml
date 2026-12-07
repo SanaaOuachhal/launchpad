@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: launchpad-dev
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: launchpad
+    launchpad.sanaa.dev/environment: dev
+spec:
+  project: default
+  source:
+    repoURL: https://origin.cursor.com/git/sanaa-ouachhal/launchpad.git
+    targetRevision: main
+    path: gitops/envs/dev
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

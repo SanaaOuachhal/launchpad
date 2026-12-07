@@ -1,0 +1,30 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+infra/local/.kube/
+
+# Java
+target/
+*.class
+.mvn/wrapper/maven-wrapper.jar.tmp
+
+# Helm / kubeconform render output
+rendered/
+
+# Editors and OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.swp
+
+# Local logs
+*.log

@@ -1,0 +1,83 @@
+# Serves this checkout to Argo CD. kind mounts the repo at /repos/launchpad
+# on the node; the pod sees that path through hostPath. `make up` applies this
+# after the cluster exists. It is not part of the GitOps loop on purpose:
+# Argo CD cannot fetch the repo from a server that only exists after the fetch.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: git
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: git-server
+  namespace: git
+  labels:
+    app.kubernetes.io/name: git-server
+    app.kubernetes.io/part-of: launchpad
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: git-server
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: git-server
+        app.kubernetes.io/part-of: launchpad
+    spec:
+      containers:
+        - name: git
+          # alpine/git omits git-daemon. The full Alpine image installs it on boot.
+          image: alpine:3.22
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -eu
+              apk add --no-cache git git-daemon
+              git config --global --add safe.directory /srv/launchpad
+              git config --global --add safe.directory '*'
+              exec git daemon --reuseaddr --export-all --base-path=/srv --listen=0.0.0.0 --port=9418 --verbose
+          ports:
+            - name: git
+              containerPort: 9418
+              protocol: TCP
+          readinessProbe:
+            exec:
+              command: ["git", "ls-remote", "git://127.0.0.1/launchpad", "HEAD"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 12
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          volumeMounts:
+            - name: repo
+              mountPath: /srv/launchpad
+              readOnly: true
+      volumes:
+        - name: repo
+          hostPath:
+            path: /repos/launchpad
+            type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: git-server
+  namespace: git
+  labels:
+    app.kubernetes.io/name: git-server
+    app.kubernetes.io/part-of: launchpad
+spec:
+  selector:
+    app.kubernetes.io/name: git-server
+  ports:
+    - name: git
+      port: 9418
+      targetPort: git
+      protocol: TCP

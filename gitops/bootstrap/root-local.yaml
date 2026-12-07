@@ -1,0 +1,26 @@
+# Applied by `make up` (LOCAL=1). Tracks the local overlay, which rewrites this
+# repo's Application sources to the in-cluster git daemon. Do not use this on a
+# cluster that should follow the published HTTPS remote; use root-dev.yaml.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: launchpad-dev
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: launchpad
+    launchpad.sanaa.dev/environment: dev
+spec:
+  project: default
+  source:
+    repoURL: git://git-server.git.svc.cluster.local/launchpad
+    targetRevision: main
+    path: gitops/overlays/local
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

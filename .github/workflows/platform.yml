@@ -1,0 +1,45 @@
+name: platform
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platform-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: terraform, helm, kubeconform, kyverno
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: hashicorp/setup-terraform@v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+
+      - uses: terraform-linters/setup-tflint@v6.3.2
+        with:
+          tflint_version: v0.66.0
+
+      - uses: azure/setup-helm@v5.1.0
+        with:
+          version: v3.22.1
+
+      - name: Install kubeconform and kyverno
+        run: |
+          set -euo pipefail
+          curl -sSLf -o /tmp/kubeconform.tar.gz https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz
+          sudo tar -C /usr/local/bin -xzf /tmp/kubeconform.tar.gz kubeconform
+          curl -sSLf -o /tmp/kyverno.tar.gz https://github.com/kyverno/kyverno/releases/download/v1.20.0/kyverno-cli_v1.20.0_linux_x86_64.tar.gz
+          sudo tar -C /usr/local/bin -xzf /tmp/kyverno.tar.gz kyverno
+
+      - name: Validate platform configuration
+        run: make platform-verify

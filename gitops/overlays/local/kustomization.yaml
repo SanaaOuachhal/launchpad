@@ -1,0 +1,35 @@
+# Local demo overlay. `make up` points Argo CD here so this checkout is the
+# source of truth, through the in-cluster git daemon. Helm chart repos are left
+# alone. The published dev and prod folders keep the HTTPS remote.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../envs/dev
+patches:
+  - target:
+      group: argoproj.io
+      version: v1alpha1
+      kind: Application
+      name: catalog-dev
+    patch: |-
+      - op: replace
+        path: /spec/source/repoURL
+        value: git://git-server.git.svc.cluster.local/launchpad
+  - target:
+      group: argoproj.io
+      version: v1alpha1
+      kind: Application
+      name: kyverno-policies
+    patch: |-
+      - op: replace
+        path: /spec/source/repoURL
+        value: git://git-server.git.svc.cluster.local/launchpad
+  - target:
+      group: argoproj.io
+      version: v1alpha1
+      kind: Application
+      name: cert-manager-issuers
+    patch: |-
+      - op: replace
+        path: /spec/source/repoURL
+        value: git://git-server.git.svc.cluster.local/launchpad

@@ -1,0 +1,90 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: limited-pod
+  namespace: catalog-dev
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/sanaa-ouachhal/launchpad/catalog-service:0.1.0
+      resources:
+        requests:
+          cpu: 50m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+  initContainers:
+    - name: init
+      image: busybox:1.36
+      command: ["true"]
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          cpu: 50m
+          memory: 64Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: missing-limits
+  namespace: catalog-dev
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/sanaa-ouachhal/launchpad/catalog-service:0.1.0
+      resources:
+        requests:
+          cpu: 50m
+          memory: 128Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: init-missing-limits
+  namespace: catalog-prod
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/sanaa-ouachhal/launchpad/catalog-service:0.1.0
+      resources:
+        requests:
+          cpu: 50m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+  initContainers:
+    - name: init
+      image: busybox:1.36
+      command: ["true"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bare-deploy
+  namespace: catalog-dev
+spec:
+  selector:
+    matchLabels:
+      app: bare
+  template:
+    metadata:
+      labels:
+        app: bare
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/example/app:1.0.0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: platform-pod
+  namespace: kube-system
+spec:
+  containers:
+    - name: app
+      image: nginx:1.27

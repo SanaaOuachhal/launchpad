@@ -1,0 +1,60 @@
+# Prod overlay. Promotion is a pull request that changes image.tag (and repository).
+# After merge, Argo CD syncs catalog-prod. The canary below is the progressive-delivery gate.
+replicaCount: 2
+
+image:
+  repository: ghcr.io/sanaa-ouachhal/launchpad/catalog-service
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+catalog:
+  currency: MAD
+  logLevel: INFO
+
+ingress:
+  enabled: true
+  className: nginx
+  host: catalog.example.com
+  annotations: {}
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 384Mi
+  limits:
+    cpu: "1"
+    memory: 768Mi
+
+strategy:
+  maxUnavailable: 0
+  maxSurge: 1
+
+rollout:
+  enabled: true
+  revisionHistoryLimit: 3
+  trafficRouting: true
+  steps:
+    - setWeight: 20
+    - pause:
+        duration: 60s
+    - setWeight: 50
+    - pause:
+        duration: 60s
+    - setWeight: 100
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+pdb:
+  enabled: true
+  minAvailable: 1
+
+externalSecrets:
+  enabled: false
+
+metrics:
+  serviceMonitor:
+    enabled: false

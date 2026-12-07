@@ -1,0 +1,41 @@
+# Dev overlay. GitHub Actions rewrites image.repository and image.tag on main.
+replicaCount: 1
+
+image:
+  repository: ghcr.io/sanaa-ouachhal/launchpad/catalog-service
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+catalog:
+  currency: MAD
+  logLevel: INFO
+
+ingress:
+  enabled: true
+  className: nginx
+  host: catalog.127.0.0.1.nip.io
+  annotations: {}
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+strategy:
+  maxUnavailable: 1
+  maxSurge: 0
+
+rollout:
+  enabled: false
+
+autoscaling:
+  enabled: false
+
+pdb:
+  enabled: false
+
+externalSecrets:
+  enabled: false

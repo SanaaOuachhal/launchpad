@@ -1,0 +1,11 @@
+Catalog service is installed in namespace {{ .Release.Namespace }}.
+
+Image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+Health: /actuator/health/readiness
+API:    /api/products
+
+{{- if .Values.rollout.enabled }}
+
+Progressive delivery is on. Argo Rollouts owns this workload
+{{- if .Values.rollout.trafficRouting }} and shifts ingress traffic through the canary Service.{{- else }}.{{- end }}
+{{- end }}

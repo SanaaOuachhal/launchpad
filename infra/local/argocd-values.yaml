@@ -1,0 +1,23 @@
+# Local Argo CD. Dex and notifications stay off so a laptop cluster stays small.
+# `make up` syncs gitops/overlays/local, which lives outside gitops/envs/dev,
+# so Kustomize must be allowed to read that parent directory.
+
+configs:
+  cm:
+    timeout.reconciliation: 30s
+    timeout.reconciliation.jitter: 0s
+    kustomize.buildOptions: --load-restrictor LoadRestrictionsNone
+  params:
+    server.insecure: "true"
+
+dex:
+  enabled: false
+
+notifications:
+  enabled: false
+
+server:
+  replicas: 1
+
+repoServer:
+  replicas: 1

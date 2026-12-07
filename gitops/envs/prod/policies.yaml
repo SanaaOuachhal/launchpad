@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kyverno-policies
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  labels:
+    app.kubernetes.io/part-of: launchpad
+    launchpad.sanaa.dev/environment: prod
+spec:
+  project: platform
+  source:
+    repoURL: https://origin.cursor.com/git/sanaa-ouachhal/launchpad.git
+    targetRevision: main
+    path: policies/kyverno
+    # recurse defaults to false, so policies/kyverno/tests is not applied.
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kyverno
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
+    syncOptions:
+      - ServerSideApply=true

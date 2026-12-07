@@ -1,0 +1,11 @@
+project_id   = "your-gcp-project"
+region       = "europe-west1"
+cluster_name = "launchpad"
+
+# One zone keeps a lab bill closer to a single node. Remove this line only
+# when you want a node in every zone of the region.
+node_locations = ["europe-west1-b"]
+
+node_count          = 1
+machine_type        = "e2-standard-2"
+deletion_protection = false

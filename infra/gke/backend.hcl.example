@@ -1,0 +1,8 @@
+# Copy to backend.hcl and pass it to init. Do not commit the copy if the
+# bucket name is sensitive in your org. The bucket must already exist;
+# creating the state bucket in the same configuration is a circular dependency.
+#
+#   terraform init -backend-config=backend.hcl
+#
+bucket = "PROJECT_ID-launchpad-tfstate"
+prefix = "gke/dev"
